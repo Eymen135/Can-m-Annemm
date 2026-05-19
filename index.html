@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Doğum Günün Kutlu Olsun Canım Annem</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Genel Tasarım Ayarları */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            background-color: #030306; /* Derin oda karanlığı */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.8s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none; /* Tabletlerde kaydırma hareketini engeller, çekme rahat çalışır */
+        }
+
+        /* -------------------------------------------------- */
+        /* MASA LAMBASI SİSTEMİ (TABLET UYUMLU ESNEK YAPI) */
+        /* -------------------------------------------------- */
+        .desk-lamp-system {
+            position: absolute;
+            left: 5%;
+            bottom: 0;
+            width: 200px;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 100;
+        }
+
+        /* Lamba Tabanı */
+        .lamp-base {
+            width: 160px;
+            height: 20px;
+            background: linear-gradient(to right, #1a1a1a, #333, #111);
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            bottom: 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Ana Dik Gövde Borusu */
+        .lamp-arm {
+            width: 16px;
+            height: 450px;
+            background: linear-gradient(to right, #222, #444, #111);
+            position: absolute;
+            bottom: 20px;
+            border-radius: 8px;
+        }
+
+        /* Üst Kıvrım Borusu */
+        .lamp-top-curve {
+            width: 180px;
+            height: 16px;
+            background: linear-gradient(to bottom, #444, #222, #111);
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 8px;
+        }
+
+        /* Lamba Başlığı */
+        .lamp-head {
+            width: 130px;
+            height: 80px;
+            background: linear-gradient(135deg, #252525 0%, #121212 100%);
+            position: absolute;
+            top: 8px;
+            left: 100px;
+            border-radius: 65px 65px 10px 10px;
+            border-bottom: 3px solid #333;
+            box-shadow: inset 0 3px 8px rgba(255,255,255,0.1);
+        }
+
+        /* Ampul Yuvası */
+        .bulb-lens {
+            width: 100px;
+            height: 20px;
+            background: #222;
+            position: absolute;
+            bottom: 2px;
+            left: 15px;
+            border-radius: 0 0 50px 50px;
+            transition: all 0.3s ease;
+        }
+
+        /* -------------------------------------------------- */
+        /* GERÇEKÇİ SÜRÜKLEBİLİR İP MEKANİZMASI */
+        /* -------------------------------------------------- */
+        .pull-cord {
+            position: absolute;
+            top: 40px;
+            left: 20px;
+            cursor: grab;
+            z-index: 110;
+            padding: 10px; /* Tabletlerde parmakla tutmayı kolaylaştıran dokunma alanı */
+        }
+
+        .pull-cord:active {
+            cursor: grabbing;
+        }
+
+        .cord-line {
+            width: 3px;
+            height: 120px; 
+            background: repeating-linear-gradient(to bottom, #888, #888 4px, #444 4px, #444 8px);
+            transform-origin: top center;
+        }
+
+        .cord-handle {
+            width: 14px;
+            height: 24px;
+            background: linear-gradient(to bottom, #ffffff, #666666);
+            border-radius: 4px;
+            position: absolute;
+            bottom: -12px;
+            left: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+        }
+
+        /* -------------------------------------------------- */
+        /* IŞIK HUZMESI */
+        /* -------------------------------------------------- */
+        .light-beam {
+            position: absolute;
+            top: -10vh;
+            left: 50%;
+            transform: translateX(-35%);
+            width: 1000px;
+            height: 130vh;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 235, 140, 0.22) 0%, rgba(255, 215, 0, 0.03) 55%, transparent 75%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 15;
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        /* LAMBA AÇILINCA */
+        body.light-on {
+            background-color: #060709;
+        }
+
+        body.light-on .bulb-lens {
+            background: radial-gradient(circle at center, #ffffff 0%, #fff5b8 60%, #ffcc00 100%);
+            box-shadow: 0 10px 50px #ffcc00, 0 0 100px #ff9900;
+        }
+
+        body.light-on .light-beam {
+            opacity: 1;
+        }
+
+        /* -------------------------------------------------- */
+        /* IŞIĞIN ALTINDAKİ ORTA YAZI ALANI */
+        /* -------------------------------------------------- */
+        .center-content {
+            position: relative;
+            z-index: 35;
+            text-align: center;
+            max-width: 620px;
+            width: 85%;
+            margin-left: 15%; 
+            opacity: 0;
+            transform: translateY(30px) scale(0.97);
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+        }
+
+        body.light-on .center-content {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .main-title {
+            font-size: 3.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.4), 0 0 40px #ffcc00;
+            margin-bottom: 5px;
+            letter-spacing: -1px;
+        }
+
+        .sub-title {
+            font-family: 'Caveat', cursive;
+            font-size: 3rem;
+            color: #ffcc00;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.6);
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .premium-box {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 250, 200, 0.2);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+            color: #e2e2e5;
+            font-size: 1.2rem;
+            line-height: 1.9;
+            font-weight: 300;
+        }
+
+        .premium-box strong {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .beating-heart {
+            font-size: 3.5rem;
+            display: inline-block;
+            margin-top: 20px;
+            animation: premiumPulse 1.2s infinite alternate ease-in-out;
+        }
+
+        @keyframes premiumPulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255,0,0,0.4)); }
+            100% { transform: scale(1.18); filter: drop-shadow(0 0 18px #ff3366); }
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* -------------------------------------------------- */
+        /* EKSTRA TABLET VE KÜÇÜK EKRAN AYARLARI (KODU BOZMAZ) */
+        /* -------------------------------------------------- */
+        @media (max-width: 1024px) {
+            .desk-lamp-system {
+                transform: scale(0.85); /* Lambayı tablet ekranına sığacak şekilde orantılı küçültür */
+                transform-origin: bottom center;
+                left: 2%;
+            }
+            .center-content {
+                margin-left: 20%; /* Metni lambanın üzerine binmesin diye sağa kaydırır */
+                max-width: 500px;
+            }
+            .main-title {
+                font-size: 2.8rem; /* Başlığı tablet boyutuna göre dengeler */
+            }
+            .sub-title {
+                font-size: 2.4rem;
+            }
+            .premium-box {
+                padding: 25px;
+                font-size: 1.05rem;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .desk-lamp-system {
+                transform: scale(0.7); /* Kısa ekranlı tabletlerde dikey taşmayı önler */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Masa Lambası Düzeneği -->
+    <div class="desk-lamp-system" id="lampSystem">
+        <div class="lamp-base"></div>
+        <div class="lamp-arm">
+            <div class="lamp-top-curve">
+                <div class="lamp-head">
+                    <div class="bulb-lens"></div>
+                    
+                    <!-- SÜRÜKLENEBİLİR İP -->
+                    <div class="pull-cord" id="pullCord">
+                        <div class="cord-line" id="cordLine"></div>
+                        <div class="cord-handle"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ortayı Aydınlatan Güçlü Işık Huzmesi -->
+    <div class="light-beam"></div>
+
+    <!-- Sürpriz İçerik -->
+    <div class="center-content">
+        <h1 class="main-title">Doğum Günün Kutlu Olsun</h1>
+        <h2 class="sub-title">Canım Annem! ❤️</h2>
+        
+        <div class="premium-box">
+            <p>Dünyanın en tatlı, en sabırlı ve en güzel annesi... Varlığınla hayatımın her anını bir güneş gibi aydınlatıyorsun. İyi ki doğdun, iyi ki benim annemsin. Seni dünyalar kadar çok seviyorum! Yeni yaşın sana hak ettiğin tüm mutlulukları getirsin <strong>Yılın En İyi Annesi!</strong></p>
+            <div class="beating-heart">❤️</div>
+        </div>
+    </div>
+
+    <!-- Efekt Ekranı -->
+    <canvas id="canvasFx"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvasFx');
+        const ctx = canvas.getContext('2d');
+        const pullCord = document.getElementById('pullCord');
+        const cordLine = document.getElementById('cordLine');
+        
+        let animId;
+        let isLightOn = false;
+        let fxParticles = [];
+        
+        // Sürükleme Değişkenleri
+        let isDragging = false;
+        let startY = 0;
+        const defaultHeight = 120; // İpin orijinal boyu
+        const maxPull = 60;        // En fazla kaç piksel aşağı çekilebilir
+        const triggerThreshold = 45; // Lambanın tetiklenmesi için gereken minimum çekme mesafesi
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // --- SÜRÜKLEME MEKANİZMASI OLAYLARI ---
+
+        // Fare veya Dokunma Başlangıcı
+        function dragStart(e) {
+            isDragging = true;
+            startY = e.clientY || e.touches[0].clientY;
+            cordLine.style.transition = 'none'; // Çekerken yumuşatmayı kapat ki anlık tepki versin
+        }
+
+        // Sürükleme Hareketi
+        function dragMove(e) {
+            if (!isDragging) return;
+            const currentY = e.clientY || e.touches[0].clientY;
+            let diff = currentY - startY;
+
+            if (diff < 0) diff = 0; // Yukarı doğru itilmesini engelle
+            if (diff > maxPull) diff = maxPull; // İpin kopmamasını/aşırı uzamamasını sağla
+
+            cordLine.style.height = (defaultHeight + diff) + 'px';
+        }
+
+        // Bırakma Hareketi
+        function dragEnd(e) {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            const currentHeight = parseInt(cordLine.style.height);
+            const pulledDistance = currentHeight - defaultHeight;
+
+            // İpi eski yerine yay gibi fırlatarak geri döndür
+            cordLine.style.transition = 'height 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            cordLine.style.height = defaultHeight + 'px';
+
+            // Eğer yeterince aşağı çekildiyse lambayı aç/kapat
+            if (pulledDistance >= triggerThreshold) {
+                toggleLight();
+            }
+        }
+
+        // Mouse Dinleyicileri
+        pullCord.addEventListener('mousedown', dragStart);
+        window.addEventListener('mousemove', dragMove);
+        window.addEventListener('mouseup', dragEnd);
+
+        // Dokunmatik Ekran (Mobil/Tablet) Dinleyicileri
+        pullCord.addEventListener('touchstart', dragStart);
+        window.addEventListener('touchmove', dragMove);
+        window.addEventListener('touchend', dragEnd);
+
+
+        // --- LAMBA AÇILMA / KAPANMA SİSTEMİ ---
+        function toggleLight() {
+            document.body.classList.toggle('light-on');
+            isLightOn = !isLightOn;
+
+            if (isLightOn) {
+                buildParticles();
+                runAnimation();
+            } else {
+                fxParticles = [];
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                cancelAnimationFrame(animId);
+            }
+        }
+
+        // --- KONFETİ EFEKTLERİ SİSTEMİ ---
+        class FxParticle {
+            constructor(x, y, style) {
+                this.x = x;
+                this.y = y;
+                this.style = style;
+                this.size = Math.random() * 6 + 5;
+                
+                const colors = ['#ffd700', '#fff3a8', '#ffffff', '#ff3366', '#ffa200', '#fffebb'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                
+                if (style === 'goldRain') {
+                    this.speedX = (Math.random() - 0.5) * 2;
+                    this.speedY = Math.random() * 1.5 + 1.5;
+                } else {
+                    this.speedX = (style === 'left') ? (Math.random() * 8 + 4) : -(Math.random() * 8 + 4);
+                    this.speedY = -(Math.random() * 14 + 8);
+                }
+                
+                this.gravity = 0.22;
+                this.rotation = Math.random() * 360;
+                this.rotSpeed = (Math.random() - 0.5) * 6;
+                this.opacity = 1;
+            }
+
+            update() {
+                if (this.style !== 'goldRain') {
+                    this.speedY += this.gravity;
+                }
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotSpeed;
+                
+                if (this.y > canvas.height * 0.6) {
+                    this.opacity -= 0.015;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                
+                if (this.style === 'goldRain') {
+                    ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+                } else {
+                    ctx.fillRect(-this.size, -this.size/3, this.size * 2, this.size / 1.5);
+                }
+                ctx.restore();
+            }
+        }
+
+        function buildParticles() {
+            fxParticles = [];
+            for (let i = 0; i < 50; i++) {
+                fxParticles.push(new FxParticle(Math.random() * canvas.width, Math.random() * -canvas.height, 'goldRain'));
+            }
+            for (let i = 0; i < 40; i++) {
+                fxParticles.push(new FxParticle(0, canvas.height, 'left'));
+                fxParticles.push(new FxParticle(canvas.width, canvas.height, 'right'));
+            }
+        }
+
+        function runAnimation() {
+            if (!isLightOn) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (fxParticles.filter(p => p.style === 'goldRain').length < 60) {
+                fxParticles.push(new FxParticle(Math.random() * canvas.width, -10, 'goldRain'));
+            }
+
+            for (let i = fxParticles.length - 1; i >= 0; i--) {
+                fxParticles[i].update();
+                fxParticles[i].draw();
+
+                if (fxParticles[i].y > canvas.height + 20 || fxParticles[i].opacity <= 0) {
+                    fxParticles.splice(i, 1);
+                }
+            }
+
+            animId = requestAnimationFrame(runAnimation);
+        }
+    </script>
+</body>
+</html>
